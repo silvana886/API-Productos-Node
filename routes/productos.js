@@ -3,11 +3,7 @@ const router = express.Router();
 
 const Producto = require("../models/Producto");
 
-// =========================================================================
-// RUTAS CRUD BÁSICAS
-// =========================================================================
-
-// Crear producto
+// Crear un producto
 router.post("/", async (req, res) => {
     try {
         const producto = new Producto(req.body);
@@ -28,14 +24,10 @@ router.get("/", async (req, res) => {
     }
 });
 
-// =========================================================================
-// ENDPOINTS DE NEGOCIO (¡Van aquí antes de los endpoints con :id!)
-// =========================================================================
-
-// 1. Actualizar el stock de varios productos (PUT /productos/actualizar-stock)
+// Actualización masiva de stock
 router.put("/actualizar-stock", async (req, res) => {
     try {
-        const productos = req.body; // Espera un array: [{ id: "...", cantidad: 10 }]
+        const productos = req.body;
 
         if (!Array.isArray(productos) || productos.length === 0) {
             return res.status(400).json({
@@ -61,12 +53,11 @@ router.put("/actualizar-stock", async (req, res) => {
     }
 });
 
-// 2. Obtener productos por categoría (GET /productos/categoria/:categoria)
+// Filtrar por categoría
 router.get("/categoria/:categoria", async (req, res) => {
     try {
         const { categoria } = req.params;
 
-        // Búsqueda insensible a mayúsculas y minúsculas
         const productos = await Producto.find({
             categoria: { $regex: new RegExp(`^${categoria}$`, "i") }
         });
@@ -77,7 +68,7 @@ router.get("/categoria/:categoria", async (req, res) => {
     }
 });
 
-// 3. Obtener productos con bajo stock (GET /productos/bajo-stock/:cantidad)
+// Filtrar por bajo stock
 router.get("/bajo-stock/:cantidad", async (req, res) => {
     try {
         const limite = Number(req.params.cantidad);
@@ -88,7 +79,6 @@ router.get("/bajo-stock/:cantidad", async (req, res) => {
             });
         }
 
-        // $lt = Less Than (Menor que)
         const productos = await Producto.find({ cantidad: { $lt: limite } });
 
         res.status(200).json(productos);
@@ -96,10 +86,6 @@ router.get("/bajo-stock/:cantidad", async (req, res) => {
         res.status(500).json({ mensaje: error.message });
     }
 });
-
-// =========================================================================
-// RUTAS CON PARÁMETRO DINÁMICO :id (Van al final)
-// =========================================================================
 
 // Obtener un producto por ID
 router.get("/:id", async (req, res) => {
@@ -118,7 +104,7 @@ router.get("/:id", async (req, res) => {
     }
 });
 
-// Actualizar un producto
+// Actualizar un producto por ID
 router.put("/:id", async (req, res) => {
     try {
         const producto = await Producto.findByIdAndUpdate(
@@ -139,7 +125,7 @@ router.put("/:id", async (req, res) => {
     }
 });
 
-// Eliminar un producto
+// Eliminar un producto por ID
 router.delete("/:id", async (req, res) => {
     try {
         const producto = await Producto.findByIdAndDelete(req.params.id);
